@@ -175,6 +175,18 @@ ul.tick li{padding-left:30px;position:relative}
 ul.tick li::before{content:"✓";position:absolute;left:0;top:0;width:21px;height:21px;border-radius:6px;
   background:var(--green-bg);color:var(--green);display:grid;place-items:center;font-weight:800;font-size:.85rem}
 ul.cross li::before{content:"✕";background:var(--red-bg);color:var(--red)}
+.chk-list{display:grid;gap:8px;margin:10px 0}
+.chk{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-weight:500;font-size:.98rem;line-height:1.4;
+  padding:6px 8px;border-radius:10px;transition:background .15s}
+.chk:hover{background:var(--surface2)}
+.chk input[type=checkbox]{width:22px;height:22px;min-height:22px;margin:2px 0 0;accent-color:var(--green);cursor:pointer;flex:0 0 22px}
+.chk input:checked+span{text-decoration:line-through;color:var(--muted)}
+.prog-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:16px}
+.prog-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-weight:800;margin-bottom:10px}
+.prog-bar{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;width:0;background:var(--green);transition:width .25s}
+.btn-reset{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;
+  font-size:.82rem;font-weight:700;min-height:34px}
 .taglist{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .taglist span{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:600;font-size:.93rem}
 input[type=range]{width:100%;accent-color:var(--orange);min-height:44px}
@@ -197,7 +209,7 @@ footer{background:var(--navy);color:#d7e4f5;padding:34px 0 calc(34px + max(env(s
 footer h2{color:#fff}
 @media(min-width:760px){
   .hero-grid{grid-template-columns:1.05fr .95fr;align-items:end}
-  .kit-grid{grid-template-columns:repeat(4,1fr)}
+  .kit-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
   .road{grid-template-columns:1fr 1fr}
   .split{grid-template-columns:1.25fr .75fr}
   .split .sticky{position:sticky;top:76px}
@@ -344,7 +356,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
     <p class="howto"><strong>👆 Como usar esta página:</strong> tudo que está em <strong>botão colorido</strong>, em <strong>barra com sinal de +</strong> ou em <strong>cartão com “Toque para abrir”</strong> é para tocar aqui. Já as palavras destacadas em amarelo, como <span class="tap">Editar perfil</span>, são botões que você toca no outro aplicativo (Google, WhatsApp ou Meta) — e as telas de celular são exemplos do que você vai ver lá.</p>
     <div class="kit" id="kit">
       <h2>Monte seu kit em 20 segundos</h2>
-      <p>Preencha uma vez. Todos os textos prontos deste guia passam a sair com seu nome, sua profissão, sua cidade e seu bairro — é só copiar e colar.</p>
+      <p>Preencha uma vez (fica salvo neste aparelho). Todos os textos prontos deste guia passam a sair com seu nome, sua profissão, sua cidade, seu bairro e seu serviço principal — é só copiar e colar.</p>
       <div class="kit-grid">
         <label><span>Seu nome</span><input type="text" id="in-nome" placeholder="Ex.: Carlos" autocomplete="name"></label>
         <label><span>Sua profissão</span>
@@ -356,6 +368,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
           </select></label>
         <label><span>Sua cidade</span><input type="text" id="in-cidade" placeholder="Ex.: Porto Alegre"></label>
         <label><span>Bairro que você quer atender</span><input type="text" id="in-bairro" placeholder="Ex.: Moinhos de Vento"></label>
+        <label><span>Serviço que você mais quer vender</span><input type="text" id="in-foco" placeholder="Ex.: reforma de banheiro"></label>
       </div>
       <p class="kit-note">Sem preencher também funciona: os textos saem com espaços como [seu nome] para você trocar na mão.</p>
     </div>
@@ -384,7 +397,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 
     <details open>
       <summary>Não tenho perfil ainda — começo do zero</summary>
-      <p>Abra o <strong>Google Maps</strong> no celular, toque na sua foto (canto superior) → <span class="tap">Adicionar sua empresa</span>. Ou entre em <strong>google.com/business</strong> e toque em “Gerenciar agora”. Siga as telas abaixo: o Google vai pedir nome, categoria, área de atendimento e telefone, e depois uma verificação (vídeo curto da sua ferramenta/obra, ligação ou carta — varia por caso). Sem verificar, o perfil não aparece para ninguém.</p>
+      <p>Abra o <strong>Google Maps</strong> no celular, toque na sua foto (canto superior) → <span class="tap">Adicionar sua empresa</span>. Ou entre direto em <a href="https://business.google.com" target="_blank" rel="noopener"><strong>business.google.com</strong></a> e toque em “Gerenciar agora”. Siga as telas abaixo: o Google vai pedir nome, categoria, área de atendimento e telefone, e depois uma verificação (vídeo curto da sua ferramenta/obra, ligação ou carta — varia por caso). Sem verificar, o perfil não aparece para ninguém.</p>
     </details>
     <details>
       <summary>Já tenho perfil, mas ninguém liga</summary>
@@ -579,6 +592,8 @@ Com isso eu já te digo se atendo, uma faixa de investimento e o próximo passo.
           <div class="script-body" id="txt-curioso">Entendo! O problema é que, sem ver o ambiente, qualquer preço que eu passar pode estar muito errado — e eu não quero te passar um valor e depois mudar. Com um vídeo de 30 segundos eu já consigo te dar uma faixa bem mais próxima da realidade, sem você gastar nada. Consegue me mandar?</div></div>
         <div class="script"><div class="script-head"><strong>📄 Depois de enviar o orçamento em PDF</strong><button class="copy" data-copy="txt-followup">Copiar</button></div>
           <div class="script-body" id="txt-followup">Oi, [nome]! Te mandei o orçamento detalhado em PDF, com tudo item a item. Dá uma olhada com calma e me diz o que achou. Se quiser ajustar algum item para caber no seu planejamento, a gente conversa. Minha agenda para começar está em [data] — quer que eu reserve essa data para você?</div></div>
+        <div class="script"><div class="script-head"><strong>⏳ Se o cliente sumiu (3–5 dias depois do PDF)</strong><button class="copy" data-copy="txt-followup2">Copiar</button></div>
+          <div class="script-body" id="txt-followup2">Oi, [nome], tudo bem? Estou organizando a agenda das próximas obras aqui em <span class="v-cidade">[sua cidade]</span> e lembrei do seu orçamento de <span class="v-foco">reforma</span>. Você chegou a decidir se vai fazer agora ou prefere deixar para depois? Se quiser ajustar algum item para caber no orçamento, me avisa!</div></div>
         <div class="callout tip"><strong>Velocidade fecha obra:</strong> quem responde em 5 minutos ganha de quem é melhor mas responde amanhã. Ative a mensagem de saudação automática do WhatsApp Business para fora de horário.</div>
       </div>
 
@@ -671,9 +686,8 @@ Com isso eu já te digo se atendo, uma faixa de investimento e o próximo passo.
 
     <div class="kit" id="gerador" style="margin-top:30px">
       <h2>Gerador de anúncios de obra</h2>
-      <p>Escolha o serviço que você mais quer vender e um diferencial verdadeiro. Saem 3 textos diferentes — teste um, guarde os outros para trocar se precisar.</p>
-      <div class="kit-grid gen-grid">
-        <label><span>Serviço que você quer vender agora</span><input type="text" id="in-foco" placeholder="Ex.: reforma de banheiro"></label>
+      <p>Usando o serviço do seu kit (<strong><span class="v-foco">reforma de banheiro e cozinha</span></strong> — <a href="#kit" style="color:var(--yellow)">trocar no topo</a>). Escolha um diferencial verdadeiro para gerar 3 textos diferentes:</p>
+      <div class="kit-grid" style="grid-template-columns:1fr">
         <label><span>Seu diferencial verdadeiro</span>
           <select id="in-diferencial">
             <option>orçamento detalhado em PDF antes de começar</option>
@@ -707,15 +721,15 @@ Com isso eu já te digo se atendo, uma faixa de investimento e o próximo passo.
 <section id="videos">
   <div class="wrap">
     <h2>Vídeo-aulas</h2>
-    <p class="lead">Duas aulas curtas e verticais, gravadas na tela do celular, para acompanhar com o seu telefone na outra mão. A Aula 2 acompanha o módulo avançado opcional — assista só quando sua base estiver pronta. Cole o link do vídeo (YouTube não listado) em cada aula para assistir incorporado aqui, sem sair da Central.</p>
+    <p class="lead">Duas aulas curtas e verticais, gravadas na tela do celular, para acompanhar com o seu telefone na outra mão. A Aula 2 acompanha o módulo avançado opcional — assista só quando sua base estiver pronta.</p>
     <div class="grid2" style="margin-top:20px">
       <div class="card">
         <h3>Aula 1 · Destravando o Top 3 do Google Maps</h3>
         <p style="color:var(--muted)">2–3 min · acompanha o Módulo 1</p>
         <div class="video-slot" id="slot-video-1">
-          <div><div class="play">▶</div><strong>Espaço da Aula 1</strong><br><span style="color:#bcd2ec">Cole abaixo o link do YouTube não listado</span></div>
+          <div><div class="play">▶</div><strong>Aula 1 em preparação</strong><br><span style="color:#bcd2ec">Enquanto isso, siga o roteiro passo a passo abaixo</span></div>
         </div>
-        <div class="embed-row">
+        <div class="embed-row admin-only" style="display:none">
           <label><span>Link do vídeo da Aula 1</span><input type="text" id="link-video-1" placeholder="https://youtube.com/watch?v=..."></label>
           <button class="btn btn-orange" type="button" data-embed="1">Incorporar Aula 1</button>
         </div>
@@ -732,9 +746,9 @@ Com isso eu já te digo se atendo, uma faixa de investimento e o próximo passo.
         <h3>Aula 2 · Seu 1º anúncio local de R$ 10/dia (opcional)</h3>
         <p style="color:var(--muted)">2–3 min · acompanha o módulo avançado opcional</p>
         <div class="video-slot" id="slot-video-2">
-          <div><div class="play">▶</div><strong>Espaço da Aula 2</strong><br><span style="color:#bcd2ec">Cole abaixo o link do YouTube não listado</span></div>
+          <div><div class="play">▶</div><strong>Aula 2 em preparação</strong><br><span style="color:#bcd2ec">Enquanto isso, siga o roteiro passo a passo abaixo</span></div>
         </div>
-        <div class="embed-row">
+        <div class="embed-row admin-only" style="display:none">
           <label><span>Link do vídeo da Aula 2</span><input type="text" id="link-video-2" placeholder="https://youtube.com/watch?v=..."></label>
           <button class="btn btn-orange" type="button" data-embed="2">Incorporar Aula 2</button>
         </div>
@@ -749,7 +763,6 @@ Com isso eu já te digo se atendo, uma faixa de investimento e o próximo passo.
           </ol></details>
       </div>
     </div>
-    <p style="color:var(--muted);font-size:.94rem">O link colado vale nesta sessão; para deixar a aula fixa para todos os alunos, o vídeo entra incorporado na página na publicação da Central.</p>
   </div>
 </section>
 
@@ -757,28 +770,55 @@ Com isso eu já te digo se atendo, uma faixa de investimento e o próximo passo.
 <section id="plano" style="background:var(--surface2);border-block:1px solid var(--line)">
   <div class="wrap">
     <h2>Plano de 30 dias</h2>
-    <p class="lead">Uma frente por semana. Não tente fazer tudo no mesmo dia — constância ganha de intensidade.</p>
+    <p class="lead">Uma frente por semana. Não tente fazer tudo no mesmo dia — constância ganha de intensidade. Toque para ir marcando o que já fez (fica salvo neste aparelho).</p>
+    <div class="prog-box">
+      <div class="prog-top">
+        <span id="prog-text">Seu progresso: 0 de 22 concluídos</span>
+        <button class="btn-reset" id="btn-reset-chk" type="button">Limpar marcações</button>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
     <div class="week">
       <div class="day"><div class="d">Semana 1 · Base</div>
-        <ul class="tick"><li>Google completo (Módulo 1)</li><li>WhatsApp Business + catálogo</li><li>Pedir avaliação p/ 10 clientes antigos</li><li>Primeiro Status todo dia</li></ul></div>
+        <div class="chk-list">
+          <label class="chk"><input type="checkbox" data-chk="s1-1"><span>Google completo (Módulo 1)</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s1-2"><span>WhatsApp Business + catálogo</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s1-3"><span>Pedir avaliação p/ 10 clientes antigos</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s1-4"><span>Primeiro Status todo dia</span></label>
+        </div></div>
       <div class="day"><div class="d">Semana 2 · Vitrine</div>
-        <ul class="tick"><li>Instagram/Facebook arrumado</li><li>Calendário de Status rodando</li><li>2 fotos novas no Google (sexta)</li><li>Entrar em 2 grupos do bairro</li></ul></div>
+        <div class="chk-list">
+          <label class="chk"><input type="checkbox" data-chk="s2-1"><span>Instagram/Facebook arrumado</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s2-2"><span>Calendário de Status rodando</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s2-3"><span>2 fotos novas no Google (sexta)</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s2-4"><span>Entrar em 2 grupos do bairro</span></label>
+        </div></div>
       <div class="day"><div class="d">Semana 3 · Indicação</div>
-        <ul class="tick"><li>Lista de 10 lojas/arquitetos</li><li>Visitar 3–5 pessoalmente</li><li>Reativar 10 clientes antigos</li><li>Pedir indicação aos vizinhos de cada obra</li></ul></div>
+        <div class="chk-list">
+          <label class="chk"><input type="checkbox" data-chk="s3-1"><span>Lista de 10 lojas/arquitetos</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s3-2"><span>Visitar 3–5 pessoalmente</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s3-3"><span>Reativar 10 clientes antigos</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s3-4"><span>Pedir indicação aos vizinhos de cada obra</span></label>
+        </div></div>
       <div class="day"><div class="d">Semana 4 · Consolidar</div>
-        <ul class="tick"><li>Revisar: o que trouxe pedido? Repetir.</li><li>Responder avaliações + 2 fotos no Google</li><li>Manter o Status todo dia</li><li>Base pronta e 10 avaliações? Aí sim, testar o módulo avançado opcional</li></ul></div>
+        <div class="chk-list">
+          <label class="chk"><input type="checkbox" data-chk="s4-1"><span>Revisar: o que trouxe pedido? Repetir.</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s4-2"><span>Responder avaliações + 2 fotos no Google</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s4-3"><span>Manter o Status todo dia</span></label>
+          <label class="chk"><input type="checkbox" data-chk="s4-4"><span>Base pronta e 10 avaliações? Aí sim, testar o módulo avançado opcional</span></label>
+        </div></div>
     </div>
 
     <div class="card" style="margin-top:22px">
       <h3>⏱️ Primeiros 15 minutos (faça agora)</h3>
-      <ul class="tick">
-        <li>Preencher o kit no topo desta página</li>
-        <li>Pesquisar seu nome no Google e tocar em “Editar perfil” (ou criar o perfil)</li>
-        <li>Cadastrar os sub-serviços da sua profissão</li>
-        <li>Subir 5 fotos reais de obra</li>
-        <li>Mandar a mensagem de avaliação para 3 clientes antigos</li>
-        <li>Postar o Status de hoje com a legenda pronta</li>
-      </ul>
+      <div class="chk-list">
+        <label class="chk"><input type="checkbox" data-chk="q-1"><span>Preencher o kit no topo desta página</span></label>
+        <label class="chk"><input type="checkbox" data-chk="q-2"><span>Pesquisar seu nome no Google e tocar em “Editar perfil” (ou criar o perfil)</span></label>
+        <label class="chk"><input type="checkbox" data-chk="q-3"><span>Cadastrar os sub-serviços da sua profissão</span></label>
+        <label class="chk"><input type="checkbox" data-chk="q-4"><span>Subir 5 fotos reais de obra</span></label>
+        <label class="chk"><input type="checkbox" data-chk="q-5"><span>Mandar a mensagem de avaliação para 3 clientes antigos</span></label>
+        <label class="chk"><input type="checkbox" data-chk="q-6"><span>Postar o Status de hoje com a legenda pronta</span></label>
+      </div>
       <p><button class="btn btn-navy" id="btn-resumo" type="button">Baixar meu resumo em PDF</button></p>
     </div>
 
@@ -809,6 +849,15 @@ Com isso eu já te digo se atendo, uma faixa de investimento e o próximo passo.
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
+/* COLE AQUI OS LINKS DO YOUTUBE DAS 2 AULAS (ex.: "https://youtu.be/SEU_ID") */
+var VIDEOS = {
+  "1": "",
+  "2": ""
+};
+var KIT_FIELDS = ["in-nome","in-prof","in-cidade","in-bairro","in-foco","in-diferencial"];
+var STORE_KIT = "agendaCheia_kit_v1";
+var STORE_CHK = "agendaCheia_chk_v1";
+
 var PROF = {
   pedreiro:{label:"Pedreiro",foco:"reforma de banheiro e cozinha",
     servicos:["Reforma de banheiro","Reforma de cozinha","Alvenaria e paredes","Contrapiso","Reboco e massa corrida","Assentamento de piso","Impermeabilização","Pequenos reparos"],
@@ -852,13 +901,59 @@ function kit(){
     bairro:val("in-bairro","[seu bairro]"),prof:p.label.toLowerCase(),profCap:p.label,
     foco:val("in-foco",p.foco),profKey:profKey,diferencial:$("in-diferencial").value};
 }
+function normTag(str){
+  return str.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\[\]\s]/g,"").toLowerCase();
+}
+function saveKit(){
+  try{
+    var d={};
+    KIT_FIELDS.forEach(function(id){d[id]=$(id).value});
+    localStorage.setItem(STORE_KIT,JSON.stringify(d));
+  }catch(e){}
+}
+function loadKit(){
+  try{
+    var raw=localStorage.getItem(STORE_KIT);
+    if(!raw)return;
+    var d=JSON.parse(raw);
+    KIT_FIELDS.forEach(function(id){if(d[id]!==undefined)$(id).value=d[id]});
+  }catch(e){}
+}
+function updateProgress(){
+  var chks=document.querySelectorAll("[data-chk]");
+  var done=0;
+  for(var i=0;i<chks.length;i++)if(chks[i].checked)done++;
+  var total=chks.length, pct=total?Math.round((done/total)*100):0;
+  $("prog-text").textContent="Seu progresso: "+done+" de "+total+" concluídos ("+pct+"%)";
+  $("prog-fill").style.width=pct+"%";
+}
+function saveChks(){
+  try{
+    var d={};
+    document.querySelectorAll("[data-chk]").forEach(function(el){d[el.getAttribute("data-chk")]=el.checked});
+    localStorage.setItem(STORE_CHK,JSON.stringify(d));
+  }catch(e){}
+}
+function loadChks(){
+  try{
+    var raw=localStorage.getItem(STORE_CHK);
+    if(raw){
+      var d=JSON.parse(raw);
+      document.querySelectorAll("[data-chk]").forEach(function(el){
+        var k=el.getAttribute("data-chk");
+        if(d[k])el.checked=true;
+      });
+    }
+  }catch(e){}
+  updateProgress();
+}
 function setAll(cls,text){var els=document.querySelectorAll("."+cls);for(var i=0;i<els.length;i++)els[i].textContent=text}
 function refresh(){
   var k=kit(), p=PROF[k.profKey];
   setAll("v-nome",k.nome); setAll("v-cidade",k.cidade); setAll("v-bairro",k.bairro);
   setAll("v-prof",k.prof); setAll("v-prof-cap",k.profCap); setAll("v-foco",k.foco);
   setAll("v-foco-cap",k.foco.charAt(0).toUpperCase()+k.foco.slice(1));
-  setAll("v-cidade-tag",k.cidade.replace(/[\[\]\s]/g,"").toLowerCase());
+  setAll("v-cidade-tag",normTag(k.cidade));
   $("servicos-lista").innerHTML=p.servicos.map(function(s){return "<span>"+s+"</span>"}).join("");
   $("foto-ideias").innerHTML=p.fotos.map(function(s){return "<li>"+s+"</li>"}).join("");
   $("status-days").innerHTML=STATUS.map(function(d,i){
@@ -918,8 +1013,17 @@ function calc(){
   $("calc-dia-label").textContent="R$ "+dia;
   $("calc-out").textContent="Teste total: R$ "+(dia*dias)+" ("+dias+" dias × R$ "+dia+")";
 }
-["in-nome","in-prof","in-cidade","in-bairro","in-foco","in-diferencial"].forEach(function(id){
-  $(id).addEventListener("input",refresh); $(id).addEventListener("change",refresh);
+KIT_FIELDS.forEach(function(id){
+  $(id).addEventListener("input",function(){saveKit();refresh()});
+  $(id).addEventListener("change",function(){saveKit();refresh()});
+});
+document.querySelectorAll("[data-chk]").forEach(function(el){
+  el.addEventListener("change",function(){saveChks();updateProgress()});
+});
+$("btn-reset-chk").addEventListener("click",function(){
+  document.querySelectorAll("[data-chk]").forEach(function(el){el.checked=false});
+  saveChks(); updateProgress();
+  toast("Marcações limpas.");
 });
 $("btn-gerar").addEventListener("click",function(){gerarAnuncios(false)});
 $("calc-dia").addEventListener("input",calc);
@@ -964,20 +1068,28 @@ $("btn-resumo").addEventListener("click",function(){
     toast("Resumo baixado em texto.");
   }
 });
+function embedVideo(n,url){
+  var m=(url||"").trim().match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if(!m)return false;
+  var slot=$("slot-video-"+n);
+  slot.classList.add("has-video");
+  slot.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+
+    '" title="Vídeo-aula '+n+'" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+  return true;
+}
 document.querySelectorAll("[data-embed]").forEach(function(btn){
   btn.addEventListener("click",function(){
     var n=btn.getAttribute("data-embed");
-    var url=$("link-video-"+n).value.trim();
-    var m=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-    if(!m){toast("Cole um link válido do YouTube.");return}
-    var slot=$("slot-video-"+n);
-    slot.classList.add("has-video");
-    slot.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+
-      '" title="Vídeo-aula '+n+'" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+    var url=$("link-video-"+n).value;
+    if(!embedVideo(n,url)){toast("Cole um link válido do YouTube.");return}
     toast("Aula "+n+" incorporada!");
   });
 });
-refresh(); calc(); gerarAnuncios(true);
+if(location.search.indexOf("editar=1")!==-1){
+  document.querySelectorAll(".admin-only").forEach(function(el){el.style.display="grid"});
+}
+Object.keys(VIDEOS).forEach(function(n){if(VIDEOS[n])embedVideo(n,VIDEOS[n])});
+loadKit(); loadChks(); refresh(); calc(); gerarAnuncios(true);
 </script>
 </body>
 </html>
